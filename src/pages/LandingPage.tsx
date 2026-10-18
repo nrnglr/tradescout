@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { styled } from '@mui/material/styles';
-import paratikaLogo from '../assent/paratika-sanal-pos-beyaz-logo.png';
+
 import { keyframes } from '@mui/system';
 import {
   Box,
@@ -2168,17 +2168,8 @@ const LandingPage = () => {
               </Typography>
             </Box>
 
-        <Box
-          component="img"
-          src={paratikaLogo}
-          alt="Morpara Sanal POS"
-          sx={{
-            height: { xs: '60px', md: '80px' }, // Boyutu önemli ölçüde büyüttük (örneğin 30px yerine 60/80px)
-            width: 'auto',
-            opacity: 0.9,
-            marginLeft: 'auto' // Sağa yaslamak için (gerekirse ayarlayın)
-          }}
-        />
+        
+        
             {/* Sağ taraf - Iyzico Logoları (FGS TRADE ile aynı hizada) */}
 
           </Box>
