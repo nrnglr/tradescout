@@ -4,6 +4,8 @@ import Login from './pages/Login';
 import LandingPage from './pages/LandingPage';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard'; 
+import CertificatePage from './pages/CertificatePage';
+import TrainingRegisterPage from './pages/TrainingRegisterPage';
 
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { CartProvider } from './context/CartContext';
@@ -19,20 +21,21 @@ function App() {
       <CartProvider>
         <Router>
           <Routes>
-            {/* Ana Sayfa (Landing Page) - Site açılınca burası gelecek */}
+            {/* Ana Sayfa (Landing Page) */}
             <Route path="/" element={<LandingPage />} />
+            
+            {/* FortexGlobe Eğitim Sayfaları */}
+            <Route path="/dis-ticaret-sertifika-programi" element={<CertificatePage />} />
+            <Route path="/egitim-kayit" element={<TrainingRegisterPage />} />
 
-            {/* Login Sayfası - Butona basınca buraya gidecek */}
+            {/* Login Sayfası */}
             <Route path="/login" element={<Login />} />
 
             {/* Kayıt Ol Sayfası */}
             <Route path="/register" element={<Register />} />
 
-            {/* Dashboard - Kullanıcı giriş yaptıktan sonra */}
+            {/* Dashboard */}
             <Route path="/dashboard" element={<Dashboard />} />
-
-            {/* Pricing - Fiyatlandırma Sayfası */}
-           
 
             {/* Yasal Sayfalar */}
             <Route path="/iade-politikasi" element={<ReturnPolicy />} />

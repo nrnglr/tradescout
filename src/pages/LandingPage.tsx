@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { styled } from '@mui/material/styles';
-
+import SchoolIcon from '@mui/icons-material/School';
 import { keyframes } from '@mui/system';
 import {
   Box,
@@ -595,8 +595,8 @@ const LandingPage = () => {
   const handleLanguageChange = (event: React.MouseEvent<HTMLElement>, newLanguage: 'tr' | 'en' | null) => {
     if (newLanguage !== null) {
       setLanguage(newLanguage);
-      
-     
+
+
       const searchParams = new URLSearchParams(location.search);
       searchParams.set('lang', newLanguage);
       navigate(`${location.pathname}?${searchParams.toString()}`, { replace: true });
@@ -757,6 +757,10 @@ const LandingPage = () => {
                 {t('navbar.packages')}
               </NavButton>
 
+              <NavButton onClick={() => navigate('/dis-ticaret-sertifika-programi')}>
+                Sertifikalı Eğitim
+              </NavButton>
+
               {/* Dil Seçici */}
               <ToggleButtonGroup
                 value={language}
@@ -861,6 +865,20 @@ const LandingPage = () => {
         </Box>
 
         <Divider sx={{ bgcolor: 'rgba(255, 255, 255, 0.2)', mb: 3 }} />
+        <ListItem disablePadding sx={{ mb: 1 }}>
+          <ListItemButton
+            onClick={() => handleMenuItemClick(() => navigate('/dis-ticaret-sertifika-programi'))}
+            sx={{ borderRadius: 2, '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.1)' } }}
+          >
+            <ListItemIcon sx={{ color: '#FFFFFF', minWidth: 40 }}>
+              <SchoolIcon />
+            </ListItemIcon>
+            <ListItemText
+              primary="Sertifikalı Eğitim"
+              primaryTypographyProps={{ fontWeight: 600, fontSize: '1.1rem' }}
+            />
+          </ListItemButton>
+        </ListItem>
 
         {/* Menü İçeriği */}
         <List sx={{ flexGrow: 1 }}>
@@ -1058,7 +1076,7 @@ const LandingPage = () => {
         </Box>
       </Drawer>
 
-     
+
 
       {/* --- HERO SECTION --- */}
       <HeroSection>
@@ -1217,9 +1235,9 @@ const LandingPage = () => {
           </Box>
         </Container>
       </HeroSection>
-       {/* --- TRADEpal BANNER --- */}
+      {/* --- TRADEpal BANNER --- */}
       <TradepalBanner
-      sx={{
+        sx={{
           borderRadius: { xs: '24px', md: '40px' }, // 1. Köşeleri şık bir şekilde yuvarlar
           overflow: 'hidden',                       // 2. İçerdeki renklerin köşelerden taşmasını engeller
           mx: { xs: 2, sm: 4, md: 8, lg: 10 },      // 3. Sağdan ve soldan boşluk bırakır (Kıvrımın belli olması için en önemli ayar budur)
@@ -1307,12 +1325,12 @@ const LandingPage = () => {
 
               {/* Aksiyon Butonu */}
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-               <TradepalCTAButton href="https://www.etradepal.com" target="_blank" rel="noopener noreferrer">
+                <TradepalCTAButton href="https://www.etradepal.com" target="_blank" rel="noopener noreferrer">
                   Etradepal'i Keşfet <ArrowForwardIcon fontSize="small" />
                 </TradepalCTAButton>
                 <TradepalLinkText href="https://www.etradepal.com" target="_blank" rel="noopener noreferrer">
-    etradepal.com
-                  
+                  etradepal.com
+
                 </TradepalLinkText>
               </Box>
             </Box>
@@ -1407,7 +1425,7 @@ const LandingPage = () => {
                   İletişim
                 </Typography>
                 {/* Bot Korumalı E-posta Alanı Başlangıcı */}
-                <Typography 
+                <Typography
                   component="span"
                   onClick={(e) => {
                     e.preventDefault();
@@ -1415,9 +1433,9 @@ const LandingPage = () => {
                     const domain = "fgstrade.com";
                     window.location.href = `mail\u0074o:${user}@${domain}`;
                   }}
-                  sx={{ 
-                    fontSize: '0.82rem', 
-                    color: 'rgba(255,255,255,0.6)', 
+                  sx={{
+                    fontSize: '0.82rem',
+                    color: 'rgba(255,255,255,0.6)',
                     cursor: 'pointer',
                     '&:hover': { textDecoration: 'underline' }
                   }}
@@ -1441,8 +1459,8 @@ const LandingPage = () => {
           <BusinessIcon sx={{ fontSize: 150, color: 'white' }} />
         </Box>
 
-     
-          <Container maxWidth={false} sx={{ px: { xs: 3, sm: 6, md: 8, lg: 10, xl: 12 }, position: 'relative', zIndex: 1 }}>
+
+        <Container maxWidth={false} sx={{ px: { xs: 3, sm: 6, md: 8, lg: 10, xl: 12 }, position: 'relative', zIndex: 1 }}>
           <Box textAlign="center" mb={4}>
             <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <StarIcon sx={{ color: '#FFFFFF' }} />
@@ -1454,7 +1472,7 @@ const LandingPage = () => {
             </Typography>
           </Box>
 
-          
+
           <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
             {/* Kart 1 */}
             <Box sx={{ flex: '1 1 300px', maxWidth: '400px' }}>
@@ -1495,13 +1513,13 @@ const LandingPage = () => {
           </Box>
         </Container>
       </Box>
-      
-      
+
+
 
       {/* --- FİYATLANDIRMA VE PAKETLER --- */}
-     {/* --- FİYATLANDIRMA VE PAKETLER --- */}
+      {/* --- FİYATLANDIRMA VE PAKETLER --- */}
       <Box id="packages" sx={{ py: 12, bgcolor: 'rgba(255,255,255,0.1)', position: 'relative', overflow: 'hidden' }}>
-        
+
         {/* Açık Mavi Gölge Arka Planı */}
         <Box sx={{
           position: 'absolute',
@@ -1559,8 +1577,8 @@ const LandingPage = () => {
             </Typography>
           </Box>
 
-         
-          
+
+
 
           <Box sx={{
             display: 'flex',
@@ -1581,16 +1599,16 @@ const LandingPage = () => {
                   <Typography variant="body2" color="text.secondary" paragraph>
                     {t('packages.starter.subtitle')}
                   </Typography>
-                  
+
                   {/* BAŞLANGIÇ PAKETİ İNDİRİMLİ FİYAT ALANI */}
                   <Box sx={{ my: { xs: 2, sm: 3 } }}>
                     <Typography variant="h5" sx={{ color: 'text.disabled', textDecoration: 'line-through', mb: -1, fontWeight: 'bold' }}>
                       {t('packages.starter.price')}
                     </Typography>
                     <Typography variant="h3" fontWeight="900" sx={{ color: '#D32F2F', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2.2rem' } }}>
-                      {packages.starter.price} USD 
+                      {packages.starter.price} USD
                       <Typography component="span" variant="h6" color="text.secondary" sx={{ ml: 1, fontWeight: 'medium' }}>
-                         {t('packages.starter.period')}
+                        {t('packages.starter.period')}
                       </Typography>
                     </Typography>
                     <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -1598,7 +1616,7 @@ const LandingPage = () => {
                         {t('packages.starter.yearlyNote')}
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#D32F2F' }}>
-                        {packages.starter.yearlyPrice} USD 
+                        {packages.starter.yearlyPrice} USD
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#1565C0', mt: 0.5 }}>
                         {t('packages.starter.yearlyCreditsNote')}
@@ -1707,16 +1725,16 @@ const LandingPage = () => {
                   <Typography variant="body2" color="text.secondary" paragraph>
                     {t('packages.professional.subtitle')}
                   </Typography>
-                  
+
                   {/* PROFESYONEL PAKET İNDİRİMLİ FİYAT ALANI */}
                   <Box sx={{ my: { xs: 2, sm: 3 } }}>
                     <Typography variant="h5" sx={{ color: 'text.disabled', textDecoration: 'line-through', mb: -1, fontWeight: 'bold' }}>
                       {t('packages.professional.price')}
                     </Typography>
                     <Typography variant="h3" fontWeight="900" sx={{ color: '#D32F2F', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2.2rem' } }}>
-                      {packages.professional.price} USD 
+                      {packages.professional.price} USD
                       <Typography component="span" variant="h6" color="text.secondary" sx={{ ml: 1, fontWeight: 'medium' }}>
-                         {t('packages.professional.period')}
+                        {t('packages.professional.period')}
                       </Typography>
                     </Typography>
                     <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -1724,7 +1742,7 @@ const LandingPage = () => {
                         {t('packages.professional.yearlyNote')}
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#D32F2F' }}>
-                        {packages.professional.yearlyPrice} USD 
+                        {packages.professional.yearlyPrice} USD
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#1565C0', mt: 0.5 }}>
                         {t('packages.professional.yearlyCreditsNote')}
@@ -1795,16 +1813,16 @@ const LandingPage = () => {
                   <Typography variant="body2" color="text.secondary" paragraph>
                     {t('packages.enterprise.subtitle')}
                   </Typography>
-                  
+
                   {/* KURUMSAL PAKET İNDİRİMLİ FİYAT ALANI */}
                   <Box sx={{ my: { xs: 2, sm: 3 } }}>
                     <Typography variant="h5" sx={{ color: 'text.disabled', textDecoration: 'line-through', mb: -1, fontWeight: 'bold' }}>
                       {t('packages.enterprise.price')}
                     </Typography>
                     <Typography variant="h3" fontWeight="900" sx={{ color: '#D32F2F', display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2.2rem' } }}>
-                      {packages.enterprise.price} USD 
+                      {packages.enterprise.price} USD
                       <Typography component="span" variant="h6" color="text.secondary" sx={{ ml: 1, fontWeight: 'medium' }}>
-                         {t('packages.enterprise.period')}
+                        {t('packages.enterprise.period')}
                       </Typography>
                     </Typography>
                     <Box sx={{ mt: 1.5, display: 'flex', flexDirection: 'column', gap: 0.5 }}>
@@ -1812,7 +1830,7 @@ const LandingPage = () => {
                         {t('packages.enterprise.yearlyNote')}
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#D32F2F' }}>
-                        {packages.enterprise.yearlyPrice} USD 
+                        {packages.enterprise.yearlyPrice} USD
                       </Typography>
                       <Typography variant="body2" fontWeight="bold" sx={{ color: '#1565C0', mt: 0.5 }}>
                         {t('packages.enterprise.yearlyCreditsNote')}
@@ -2144,7 +2162,7 @@ const LandingPage = () => {
 
       {/* --- FOOTER --- */}
       <Footer>
-        
+
         <Container maxWidth={false} sx={{ px: { xs: 3, sm: 6, md: 8, lg: 10, xl: 12 } }}>
           <Box sx={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
             {/* Sol taraf - FGS TRADE Logo ve Tagline */}
@@ -2168,8 +2186,8 @@ const LandingPage = () => {
               </Typography>
             </Box>
 
-        
-        
+
+
             {/* Sağ taraf - Iyzico Logoları (FGS TRADE ile aynı hizada) */}
 
           </Box>

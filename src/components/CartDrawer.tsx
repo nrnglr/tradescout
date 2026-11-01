@@ -107,7 +107,8 @@ const CartDrawer: React.FC = () => {
     perMonth:         '/ay',
     perYear:          '/yıl',
     saveLabel:        '%45 tasarruf',
-    securePayment:    'Güvenli ödeme · Morpara Sanal POS',
+    // tr & en sözlük objelerinde securePayment satırını şu şekilde değiştir:
+securePayment: 'Güvenli ödeme · Paratika 3D Secure',
     readAndAccept:    'okudum ve kabul ediyorum',
     acceptRequired:   'Devam etmek için tüm sözleşmeleri onaylayın',
     billingPeriod:    'Ödeme Dönemi',
@@ -283,56 +284,56 @@ const CartDrawer: React.FC = () => {
   </Box>
 </Box>
   const handleCheckout = async () => {
-    if (!isLoggedIn()) {
-      setPaymentError(language === 'tr'
-        ? 'Ödeme yapabilmek için giriş yapmanız gerekmektedir.'
-        : 'You need to login to make a payment.');
+  if (!isLoggedIn()) {
+    setPaymentError(language === 'tr'
+      ? 'Ödeme yapabilmek için giriş yapmanız gerekmektedir.'
+      : 'You need to login to make a payment.');
+    setTimeout(() => { closeCart(); navigate('/login?redirect=checkout'); }, 2000);
+    return;
+  }
+  if (!allAccepted || items.length === 0) return;
+
+  setIsProcessing(true);
+  setPaymentError(null);
+
+  try {
+    const plan = getPlanInfo(items[0]);
+
+    // ParatikaInitRequest DTO'suna tam uyumlu veri yapısı
+    const paymentData: any = {
+      productCode: plan.code,
+      installment: 1,
+    };
+
+    if (discountData && discountCode) {
+      paymentData.discountCode = discountCode;
+    }
+
+    console.log('💳 Ödeme başlatma isteği atılıyor:', paymentData);
+
+    const endpoint = '/api/payment/initialize';
+    const response = await apiClient.post(endpoint, paymentData);
+
+    const paymentUrl = response.data?.paymentUrl ?? response.data?.redirectUrl;
+    if (paymentUrl) {
+      console.log('✅ Paratika Ödeme URL alındı, yönlendiriliyor:', paymentUrl);
+      window.location.href = paymentUrl;
+    } else {
+      throw new Error('Payment URL alınamadı');
+    }
+  } catch (error: any) {
+    console.error('❌ Ödeme hatası:', error);
+    if (error.response?.status === 401) {
+      setPaymentError(language === 'tr' ? 'Oturum süreniz dolmuş.' : 'Session expired. Please login again.');
       setTimeout(() => { closeCart(); navigate('/login?redirect=checkout'); }, 2000);
       return;
     }
-    if (!allAccepted || items.length === 0) return;
-
-    setIsProcessing(true);
-    setPaymentError(null);
-
-   try {
-  const plan = getPlanInfo(items[0]);
-  const paymentData: any = {
-    productCode: plan.code,
-    installment: 1,
-    amount: finalPrice,
-    currency: 'TRY',
-  };
-
-  // İndirim kodu varsa backend'e gönder
-  if (discountData && discountCode) {
-    paymentData.discountCode = discountCode;
+    setPaymentError(error.response?.data?.message ?? error.response?.data?.error ??
+      (language === 'tr' ? 'Ödeme başlatılırken hata oluştu.' : 'Payment error. Please try again.'));
+  } finally {
+    setIsProcessing(false);
   }
-
-  // Artık tüm paketler (aylık + yıllık) Tosla üzerinden işleniyor
-  const endpoint = '/api/payment/initialize';
-  const response = await apiClient.post(endpoint, paymentData);
-
-  const paymentUrl = response.data?.paymentUrl ?? response.data?.redirectUrl;
-  if (paymentUrl) {
-    console.log('✅ Ödeme URL alındı, yönlendiriliyor...');
-    window.location.href = paymentUrl;
-  } else {
-    throw new Error('Payment URL alınamadı');
-  }
-    } catch (error: any) {
-      console.error('❌ Ödeme hatası:', error);
-      if (error.response?.status === 401) {
-        setPaymentError(language === 'tr' ? 'Oturum süreniz dolmuş.' : 'Session expired. Please login again.');
-        setTimeout(() => { closeCart(); navigate('/login?redirect=checkout'); }, 2000);
-        return;
-      }
-      setPaymentError(error.response?.data?.message ??
-        (language === 'tr' ? 'Ödeme başlatılırken hata oluştu.' : 'Payment error. Please try again.'));
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+};
 
   return (
     <Drawer
