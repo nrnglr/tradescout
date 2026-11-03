@@ -115,7 +115,7 @@ const PaymentFailed: React.FC = () => {
               size="large"
               fullWidth
               startIcon={<ReplayIcon />}
-              onClick={() => navigate('/pricing')}
+              onClick={() => navigate(orderId.startsWith('TRG-') ? '/egitim-kayit' : '/pricing')}
               sx={{
                 background: 'linear-gradient(135deg, #1565C0 0%, #1976D2 100%)',
                 borderRadius: 2, fontWeight: 700, py: 1.5,
@@ -145,7 +145,7 @@ const PaymentFailed: React.FC = () => {
 
       <Box sx={{ textAlign: 'center', py: 3 }}>
         <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
-          🔒 256-bit SSL {language === 'tr' ? 'ile güvenli ödeme' : 'secure payment'} · Tosla Sanal POS
+          🔒 256-bit SSL {language === 'tr' ? 'ile güvenli ödeme' : 'secure payment'} · {searchParams.get('gateway') === 'paratika' ? 'Paratika' : 'Tosla'} Sanal POS
         </Typography>
       </Box>
     </PageContainer>
