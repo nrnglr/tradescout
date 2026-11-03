@@ -40,6 +40,7 @@ const PaymentSuccess: React.FC = () => {
     searchParams.get('orderId') ??
     '';
   const conversationId = rawId.split('?')[0].split('&')[0].trim();
+  const isTraining = conversationId.startsWith('TRG-');   // eğitim kaydı siparişi
 
   const [countdown, setCountdown] = useState(5);
   const [verifying, setVerifying] = useState(true);
@@ -63,7 +64,8 @@ const PaymentSuccess: React.FC = () => {
 
       let response;
 
-      if (gateway === 'tosla') {
+      if (gateway === 'tosla' || gateway === 'paratika') {
+        // Tosla ve Paratika: PaymentController.VerifyPayment (TRG- için kayıt durumunu okur).
         // Tosla'nın kendi doğrulama/kredi yükleme endpoint'i.
         // PaymentController.VerifyPayment → ToslaPaymentService.VerifyAndProcessPaymentAsync
         // Tosla'dan gerçek ödeme durumunu sorgulayıp krediyi bu istekte yüklüyor.
@@ -117,7 +119,7 @@ const PaymentSuccess: React.FC = () => {
 
   // Başarılı doğrulama sonrası geri sayım ve yönlendirme
   useEffect(() => {
-    if (verifying || error || !verificationResult?.success) return;
+    if (verifying || error || !verificationResult?.success || isTraining) return;
     if (countdown <= 0) { navigate('/dashboard'); return; }
     const t = setTimeout(() => setCountdown(c => c - 1), 1000);
     return () => clearTimeout(t);
@@ -152,7 +154,9 @@ const PaymentSuccess: React.FC = () => {
                 {language === 'tr' ? 'Ödemeniz Doğrulanıyor...' : 'Verifying Your Payment...'}
               </Typography>
               <Typography variant="h6" sx={{ color: '#1976D2', mb: 3, fontWeight: 600 }}>
-                {language === 'tr' ? '💰 Kredileriniz yükleniyor, lütfen bekleyin...' : '💰 Loading your credits, please wait...'}
+                {isTraining
+                  ? (language === 'tr' ? '🎓 Kaydınız doğrulanıyor, lütfen bekleyin...' : '🎓 Verifying your registration, please wait...')
+                  : (language === 'tr' ? '💰 Kredileriniz yükleniyor, lütfen bekleyin...' : '💰 Loading your credits, please wait...')}
               </Typography>
               <Box sx={{ bgcolor: '#e3f2fd', borderRadius: 2, p: 2, mb: 2 }}>
                 <Typography variant="body2" color="text.secondary">
@@ -205,8 +209,40 @@ const PaymentSuccess: React.FC = () => {
             </>
           )}
 
-          {/* Başarılı Durum */}
-          {!verifying && !error && verificationResult?.success && (
+          {/* Eğitim kaydı: başarılı */}
+          {!verifying && !error && verificationResult?.success && isTraining && (
+            <>
+              <CheckCircleIcon sx={{ fontSize: 80, color: '#4caf50', mb: 2 }} />
+              <Typography variant="h4" fontWeight="bold" sx={{ color: '#2e7d32', mb: 2 }}>
+                {language === 'tr' ? '✅ Ödemeniz Alındı, Kaydınız Tamamlandı!' : '✅ Payment Received, Registration Complete!'}
+              </Typography>
+              <Typography variant="h6" sx={{ color: '#1565C0', mb: 3, fontWeight: 600 }}>
+                {language === 'tr'
+                  ? 'Kayıt kodunuzu not alın. Onay e-postası adresinize gönderilir; ulaşmazsa bizimle iletişime geçin.'
+                  : 'Please note your registration code. A confirmation email is sent to you; contact us if it does not arrive.'}
+              </Typography>
+              <Box sx={{ bgcolor: '#f5f5f5', borderRadius: 2, p: 2.5, mb: 3, textAlign: 'left' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                  {language === 'tr' ? 'Kayıt Kodu' : 'Registration Code'}
+                </Typography>
+                <Typography variant="body1" sx={{ fontFamily: 'monospace', fontWeight: 600 }}>
+                  {verificationResult.orderId ?? conversationId}
+                </Typography>
+              </Box>
+              <Button
+                variant="contained"
+                size="large"
+                fullWidth
+                onClick={() => navigate('/')}
+                sx={{ background: 'linear-gradient(135deg, #1565C0 0%, #1976D2 100%)', borderRadius: 2, fontWeight: 700, py: 1.5 }}
+              >
+                {language === 'tr' ? 'Ana Sayfaya Dön' : 'Back to Home'}
+              </Button>
+            </>
+          )}
+
+          {/* Başarılı Durum (paket / kredi) */}
+          {!verifying && !error && verificationResult?.success && !isTraining && (
             <>
               <Box sx={{ position: 'relative', display: 'inline-flex', mb: 3 }}>
                 <CircularProgress
@@ -308,7 +344,7 @@ const PaymentSuccess: React.FC = () => {
 
       <Box sx={{ textAlign: 'center', py: 3 }}>
         <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)' }}>
-          🔒 256-bit SSL {language === 'tr' ? 'ile güvenli ödeme' : 'secure payment'} · Tosla Sanal POS
+          🔒 256-bit SSL {language === 'tr' ? 'ile güvenli ödeme' : 'secure payment'} · {gateway === 'paratika' ? 'Paratika' : 'Tosla'} Sanal POS
         </Typography>
       </Box>
     </PageContainer>
