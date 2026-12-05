@@ -757,7 +757,7 @@ const LandingPage = () => {
                 {t('navbar.packages')}
               </NavButton>
 
-              <NavButton onClick={() => navigate('/dis-ticaret-sertifika-programi')}>
+              <NavButton onClick={() => navigate('/sertifikalar')}>
                 Sertifikalı Eğitim
               </NavButton>
 
