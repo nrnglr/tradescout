@@ -56,7 +56,7 @@ export default function TrainingRegisterPage() {
       if (formData.paymentMethod === 'cash') {
         // Peşin Ödeme Akışı (WhatsApp)
         const whatsappMsg = encodeURIComponent(
-          `Merhaba, FortexGlobe Dış Ticaret Sertifika Programı için peşin ödeme (6.000 TL) yapmak istiyorum. Ad Soyad: ${formData.firstName} ${formData.lastName}, Dönem: ${formData.selectedSlot}. IBAN bilgilerinizi paylaşabilir misiniz?`
+          `Merhaba, FortexGlobe Dış Ticaret Sertifika Programı için peşin ödeme (Havale/EFT) yapmak istiyorum. Ad Soyad: ${formData.firstName} ${formData.lastName}, Dönem: ${formData.selectedSlot}. IBAN bilgilerinizi paylaşabilir misiniz?`
         );
         window.location.href = `https://wa.me/905541991327?text=${whatsappMsg}`;
       } else {
@@ -171,7 +171,6 @@ export default function TrainingRegisterPage() {
                       sx={{ p: 2, cursor: 'pointer', borderColor: formData.paymentMethod === 'cash' ? '#1E3E62' : '#e2e8f0', borderWidth: formData.paymentMethod === 'cash' ? 2 : 1 }}
                     >
                       <Typography fontWeight="bold">Peşin Ödeme (Havale / EFT)</Typography>
-                      <Typography variant="h6" color="#1E3E62">6.000 TL</Typography>
                       <Typography variant="caption" color="text.secondary">WhatsApp üzerinden IBAN talebi</Typography>
                     </Card>
                   </Grid>
@@ -181,8 +180,8 @@ export default function TrainingRegisterPage() {
                       onClick={() => setFormData(prev => ({ ...prev, paymentMethod: 'card' }))}
                       sx={{ p: 2, cursor: 'pointer', borderColor: formData.paymentMethod === 'card' ? '#1E3E62' : '#e2e8f0', borderWidth: formData.paymentMethod === 'card' ? 2 : 1 }}
                     >
-                      <Typography fontWeight="bold">Kredi Kartı (6 Taksit)</Typography>
-                      <Typography variant="h6" color="#1E3E62">6.600 TL (6 x 1.100 TL)</Typography>
+                      <Typography fontWeight="bold">Kredi Kartı (6 Taksite Kadar)</Typography>
+                      <Typography variant="h6" color="#1E3E62">9.100 TL</Typography>
                       <Typography variant="caption" color="text.secondary">Sanal POS ile güvenli ödeme</Typography>
                     </Card>
                   </Grid>
@@ -229,7 +228,7 @@ export default function TrainingRegisterPage() {
                   }}
                 >
                   {loading ? <CircularProgress size={24} color="inherit" /> : (
-                    formData.paymentMethod === 'cash' ? "WhatsApp'tan IBAN İsteyin ve Kaydı Tamamla" : "Kredi Kartı ile Güvenli Ödeme Yap (6.600 TL)"
+                    formData.paymentMethod === 'cash' ? "WhatsApp'tan IBAN İsteyin ve Kaydı Tamamla" : "Kredi Kartı ile Güvenli Ödeme Yap (9.100 TL)"
                   )}
                 </Button>
               </Grid>

@@ -115,7 +115,7 @@ const PaymentFailed: React.FC = () => {
               size="large"
               fullWidth
               startIcon={<ReplayIcon />}
-              onClick={() => navigate(orderId.startsWith('TRG-') ? '/egitim-kayit' : '/pricing')}
+              onClick={() => navigate(orderId.startsWith('TRG-') ? '/egitim-kayit' : orderId.startsWith('CRT-') ? '/sertifikalar' : '/pricing')}
               sx={{
                 background: 'linear-gradient(135deg, #1565C0 0%, #1976D2 100%)',
                 borderRadius: 2, fontWeight: 700, py: 1.5,

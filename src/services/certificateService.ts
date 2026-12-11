@@ -47,3 +47,31 @@ export const certificateService = {
   getBySlug: async (slug: string) =>
     (await apiClient.get<CertificateDetail>(`/api/certificates/${encodeURIComponent(slug)}`)).data,
 };
+export interface CertificateOrderPayload {
+  slug: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  country: string;
+  city: string;
+  invoiceType: 'bireysel' | 'kurumsal';
+  companyName?: string;
+  taxOffice?: string;
+  taxNumber?: string;
+  invoiceAddress: string;
+  distanceSalesAccepted: boolean;
+  privacyAccepted: boolean;
+  termsAccepted: boolean;
+  marketingConsent: boolean;
+}
+
+export interface CertificateOrderResponse {
+  paymentUrl: string;
+  orderCode: string;
+  amount: number;
+}
+
+/** Sipariş oluşturur ve Paratika ödeme sayfası adresini döndürür. Tutar sunucuda belirlenir. */
+export const createCertificateOrder = async (payload: CertificateOrderPayload) =>
+  (await apiClient.post<CertificateOrderResponse>('/api/payment/initialize-certificate', payload, { timeout: 30000 })).data;
