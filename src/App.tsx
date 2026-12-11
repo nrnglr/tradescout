@@ -15,6 +15,7 @@ import PaymentSuccess from './pages/Paymentsuccess';
 import Profile from './pages/Profile';
 import CertificateDetailPage from './pages/certificates/CertificateDetailPage';
 import CertificateCatalogPage from './pages/certificates/CertificateCatalogPage';
+import CertificateOrderPage from './pages/certificates/CertificateOrderPage';
 function App() {
   return (
     <GoogleOAuthProvider clientId="409416631532-mu8gjhj2cv08mvuriqonb714av36crcg.apps.googleusercontent.com">
@@ -29,6 +30,7 @@ function App() {
             <Route path="/egitim-kayit" element={<TrainingRegisterPage />} />
             <Route path="/sertifikalar" element={<CertificateCatalogPage />} />
             <Route path="/sertifikalar/:slug" element={<CertificateDetailPage />} />
+            <Route path="/sertifika-kayit" element={<CertificateOrderPage />} />
             {/* Login Sayfası */}
             <Route path="/login" element={<Login />} />
             <Route path="/sertifikalar" element={<CertificateCatalogPage />} />

@@ -40,7 +40,8 @@ const PaymentSuccess: React.FC = () => {
     searchParams.get('orderId') ??
     '';
   const conversationId = rawId.split('?')[0].split('&')[0].trim();
-  const isTraining = conversationId.startsWith('TRG-');   // eğitim kaydı siparişi
+  // Eğitim kaydı (TRG-) veya katalog sertifika siparişi (CRT-): kredi/üyelik yok, kayıt onayı gösterilir
+  const isTraining = conversationId.startsWith('TRG-') || conversationId.startsWith('CRT-');
 
   const [countdown, setCountdown] = useState(5);
   const [verifying, setVerifying] = useState(true);

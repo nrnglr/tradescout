@@ -58,7 +58,7 @@ export default function CertificatePage() {
           slots: [
             { time: "12:30 – 13:30", availableSeats: 20 },
             { time: "17:30 – 18:30", availableSeats: 15 },
-            { time: "19:30 – 20:30", availableSeats: 0 }
+            { time: "19:30 – 20:30", availableSeats: 20 }
           ],
           isFull: false
         });
@@ -173,11 +173,7 @@ export default function CertificatePage() {
                   {week.slots.map((slot, sIdx) => (
                     <Box key={sIdx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', my: 1 }}>
                       <Typography variant="body2" fontWeight={500}>{slot.time}</Typography>
-                      {slot.availableSeats > 0 ? (
-                        <Chip label={`${slot.availableSeats} Kontenjan`} size="small" color="success" variant="outlined" />
-                      ) : (
-                        <Chip label="Kontenjan Dolu" size="small" color="error" />
-                      )}
+                      <Chip label={`${slot.availableSeats} Kontenjan`} size="small" color="success" variant="outlined" />
                     </Box>
                   ))}
                   <Button 
@@ -220,7 +216,6 @@ export default function CertificatePage() {
           <Grid size={{ xs: 12, md: 6 }}>
             <Card sx={{ p: 4, borderRadius: 3, height: '100%', border: '2px solid #cbd5e1' }}>
               <Typography variant="h6" fontWeight="bold" gutterBottom>Peşin Ödeme (Havale / EFT)</Typography>
-              <Typography variant="h3" fontWeight="bold" color="#1E3E62" sx={{ my: 2 }}>6.000 TL</Typography>
               <Typography variant="body2" color="text.secondary" paragraph>Banka havalesi veya EFT ile ödeme seçeneği.</Typography>
               <Button 
                 variant="contained" 
@@ -239,8 +234,8 @@ export default function CertificatePage() {
             <Card sx={{ p: 4, borderRadius: 3, height: '100%', border: '2px solid #1E3E62' }}>
               <Chip label="En Çok Tercih Edilen" color="primary" size="small" sx={{ mb: 1 }} />
               <Typography variant="h6" fontWeight="bold" gutterBottom>Kredi Kartı ile Taksitli Ödeme</Typography>
-              <Typography variant="h3" fontWeight="bold" color="#1E3E62" sx={{ my: 2 }}>6.600 TL</Typography>
-              <Typography variant="body2" color="text.secondary" paragraph>6 Taksit imkanıyla: 6 × 1.100 TL.</Typography>
+              <Typography variant="h3" fontWeight="bold" color="#1E3E62" sx={{ my: 2 }}>9.100 TL</Typography>
+              <Typography variant="body2" color="text.secondary" paragraph>6 taksite kadar ödeme imkanı.</Typography>
               <Button 
                 variant="contained" 
                 fullWidth 

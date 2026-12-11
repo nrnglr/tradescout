@@ -4,8 +4,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { CertificateDetail, certificateService } from '../../services/certificateService';
 import { formatPrice, levelLabel, sourceLabel } from '../../utils/certificateFormat';
 
-// Faz 3 (sipariş + ödeme) bitince true yapılacak
-const CHECKOUT_ENABLED = false;
+// Faz 3: sipariş + Paratika ödemesi aktif (/sertifika-kayit)
+const CHECKOUT_ENABLED = true;
 
 export default function CertificateDetailPage() {
   const { slug = '' } = useParams();
