@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { styled } from '@mui/material/styles';
 import SchoolIcon from '@mui/icons-material/School';
@@ -89,8 +89,11 @@ const PageContainer = styled(Box)({
 });
 
 // Üst Menü (Navbar)
+// Geniş ekranda menü yazıları biraz büyür (tam menünün görünüp görünmeyeceği ölçülerek belirlenir)
+const WIDE_NAV = '@media (min-width:1536px)';
+
 const StyledAppBar = styled(AppBar)({
-  background: 'linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(227, 242, 253, 0.95) 30%, rgba(21, 101, 192, 0.95) 50%, rgba(21, 101, 192, 0.95) 100%)',
+  background: 'rgba(21, 101, 192, 0.97)',
   boxShadow: '0 2px 20px rgba(0,0,0,0.2)',
   backdropFilter: 'blur(10px)',
 });
@@ -129,8 +132,8 @@ const LogoText = styled(Typography)(({ theme }) => ({
   marginLeft: '6px',
   whiteSpace: 'nowrap',
   textShadow: '0 0 20px rgba(255, 255, 255, 1), 0 0 30px rgba(255, 255, 255, 0.9), 0 2px 10px rgba(255, 255, 255, 0.8), 2px 2px 4px rgba(0, 0, 0, 0.15)',
-  [theme.breakpoints.down('lg')]: {
-    fontSize: '2.4rem',
+  [theme.breakpoints.down('xl')]: {
+    fontSize: '2.1rem',
     marginLeft: '5px',
   },
   [theme.breakpoints.down('md')]: {
@@ -142,11 +145,11 @@ const LogoText = styled(Typography)(({ theme }) => ({
     marginLeft: '9px',
   },
   [theme.breakpoints.down(450)]: {
-    fontSize: '1.76rem',
+    fontSize: '1.5rem',
     marginLeft: '2px',
   },
   [theme.breakpoints.down(380)]: {
-    fontSize: '1.6rem',
+    fontSize: '1.3rem',
     marginLeft: '2px',
   },
 }));
@@ -154,13 +157,21 @@ const LogoText = styled(Typography)(({ theme }) => ({
 const NavButton = styled(Button)({
   textTransform: 'none',
   fontWeight: 700,
-  fontSize: '1.15rem',
+  fontSize: '1rem',
   color: '#FFFFFF',
-  marginLeft: '1.2rem',
-  padding: '10px 18px',
+  marginLeft: 0,
+  padding: '8px 10px',
+  minWidth: 0,
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
   '&:hover': {
     color: '#E3F2FD',
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  [WIDE_NAV]: {
+    fontSize: '1.15rem',
+    marginLeft: '0.6rem',
+    padding: '10px 16px',
   },
 });
 
@@ -169,10 +180,15 @@ const LoginButton = styled(Button)({
   fontWeight: 700,
   fontSize: '1.15rem',
   borderRadius: '12px',
-  padding: '10px 30px',
-  background: '#1565C0',
+  padding: '8px 20px',
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
+  background: '#0D47A1',
   color: '#FFFFFF',
   marginLeft: '2rem',
+  [WIDE_NAV]: {
+    padding: '10px 30px',
+  },
   boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
   '&:hover': {
     background: '#0D47A1',
@@ -500,6 +516,35 @@ const LandingPage = () => {
   const { addToCart, openCart, itemCount } = useCart();
   const location = useLocation(); //
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Bilgisayarda (900px+) menü seçenekleri her zaman üst barda görünür; ☰ yalnızca telefon/tablette.
+  // Dar bilgisayar ekranında (veya tarayıcı yakınlaştırıldığında) menü sığacak kadar orantılı küçültülür,
+  // böylece hiçbir genişlikte öğeler üst üste binmez ya da kesilmez.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLDivElement>(null);
+  const navMeasureRef = useRef<HTMLDivElement>(null);
+  const [navZoom, setNavZoom] = useState(1);
+
+  useLayoutEffect(() => {
+    const toolbar = toolbarRef.current;
+    const logo = logoRef.current;
+    const measureEl = navMeasureRef.current;
+    if (!toolbar || !logo || !measureEl) return;
+
+    const measure = () => {
+      const cs = window.getComputedStyle(toolbar);
+      const contentWidth = toolbar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const available = contentWidth - logo.offsetWidth - 24; /* logo ile menü arası boşluk */
+      const needed = measureEl.offsetWidth; /* menünün küçültülmemiş doğal genişliği */
+      const next = needed > 0 && available > 0 ? Math.min(1, Math.floor((available / needed) * 100) / 100) : 1;
+      setNavZoom((prev) => (prev === next ? prev : next));
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    [toolbar, logo, measureEl].forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, [language]);
   const [feedbackType, setFeedbackType] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -708,121 +753,155 @@ const LandingPage = () => {
     }
   };
 
+  const renderDesktopNav = () => (
+    <>
+      {/* Menü Linkleri (Masaüstü) */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexShrink: 0 }}>
+        <NavButton
+          onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          {t('navbar.features')}
+        </NavButton>
+        <NavButton
+          onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          {t('navbar.about')}
+        </NavButton>
+        <NavButton
+          onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          {t('navbar.contact')}
+        </NavButton>
+        <NavButton
+          onClick={() => document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' })}
+        >
+          {t('navbar.packages')}
+        </NavButton>
+
+        <NavButton onClick={() => navigate('/sertifikalar')}>
+          Sertifikalı Eğitim
+        </NavButton>
+
+        {/* Dil Seçici */}
+        <ToggleButtonGroup
+          value={language}
+          exclusive
+          onChange={handleLanguageChange}
+          aria-label="language"
+          size="small"
+          sx={{
+            ml: 1,
+            '& .MuiToggleButton-root': {
+              color: '#FFFFFF',
+              borderColor: 'rgba(255, 255, 255, 0.3)',
+              px: 1.5,
+              py: 0.5,
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              '&.Mui-selected': {
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                color: '#FFFFFF',
+                '&:hover': {
+                  backgroundColor: 'rgba(255, 255, 255, 0.3)',
+                },
+              },
+              '&:hover': {
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              },
+            },
+          }}
+        >
+          <ToggleButton value="tr" aria-label="Turkish">
+            TR
+          </ToggleButton>
+          <ToggleButton value="en" aria-label="English">
+            EN
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+
+      {/* Sepet Butonu (Desktop) */}
+      <IconButton
+        onClick={openCart}
+        sx={{ color: '#FFFFFF', flexShrink: 0 }}
+      >
+        <Badge badgeContent={itemCount} color="error">
+          <ShoppingCartIcon />
+        </Badge>
+      </IconButton>
+
+      {/* Giriş Yap Butonu (Desktop) */}
+      <LoginButton
+        onClick={() => navigate('/login')}
+        sx={{ ml: 0 }}
+      >
+        {t('navbar.login')}
+      </LoginButton>
+    </>
+  );
+
   return (
     <PageContainer>
       {/* --- NAVBAR --- */}
       <StyledAppBar position="fixed" color="default">
-        <Container maxWidth={false} sx={{ px: { xs: 0, sm: 1, md: 3, lg: 5, xl: 8 } }}>
+        <Container maxWidth={false} disableGutters>
           <Toolbar
+            ref={toolbarRef}
             disableGutters
             sx={{
-              py: { xs: 0.5, md: 0.8 },
+              position: 'relative',
+              py: 0,
+              pr: { xs: 1, sm: 2, md: 3, xl: 8 },
+              justifyContent: 'space-between',
+              gap: { xs: 1, md: 3 },
               minHeight: { xs: '85px', md: '110px' },
               maxHeight: { xs: '85px', md: '110px' },
               overflow: 'hidden'
             }}
           >
-            {/* Logo */}
-            <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', height: '100%', pl: { xs: 0, sm: 0.5 } }}>
+            {/* Logo: beyazdan maviye geçiş logonun kendi kutusunda, menü yazıları hep mavi zeminde kalır */}
+            <Box
+              ref={logoRef}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                alignSelf: 'stretch',
+                flexShrink: { xs: 1, md: 0 },
+                minWidth: 0,
+                pl: { xs: 0.5, sm: 2, md: 3, xl: 8 },
+                pr: { xs: 3, md: 4, xl: 6 },
+                background: 'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.98) 70%, rgba(227,242,253,0.6) 85%, rgba(21,101,192,0) 100%)',
+              }}
+            >
               <LogoImage
                 src={logoImage}
                 alt="Trade Scout Logo"
                 onClick={() => window.scrollTo(0, 0)}
               />
-              <LogoText onClick={() => window.scrollTo(0, 0)}>
+              <LogoText
+                onClick={() => window.scrollTo(0, 0)}
+                sx={{ display: { xs: 'block', md: 'none' }, '@media (min-width:1440px)': { display: 'block' } }}
+              >
                 FGS TRADE
               </LogoText>
             </Box>
 
-            {/* Menü Linkleri (Masaüstü) */}
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', justifyContent: 'center', gap: { md: 0.5, lg: 1 } }}>
-              <NavButton
-                onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                {t('navbar.features')}
-              </NavButton>
-              <NavButton
-                onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                {t('navbar.about')}
-              </NavButton>
-              <NavButton
-                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                {t('navbar.contact')}
-              </NavButton>
-              <NavButton
-                onClick={() => document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' })}
-              >
-                {t('navbar.packages')}
-              </NavButton>
-
-              <NavButton onClick={() => navigate('/sertifikalar')}>
-                Sertifikalı Eğitim
-              </NavButton>
-
-              {/* Dil Seçici */}
-              <ToggleButtonGroup
-                value={language}
-                exclusive
-                onChange={handleLanguageChange}
-                aria-label="language"
-                size="small"
-                sx={{
-                  ml: 1,
-                  '& .MuiToggleButton-root': {
-                    color: '#FFFFFF',
-                    borderColor: 'rgba(255, 255, 255, 0.3)',
-                    px: 1.5,
-                    py: 0.5,
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    '&.Mui-selected': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                      color: '#FFFFFF',
-                      '&:hover': {
-                        backgroundColor: 'rgba(255, 255, 255, 0.3)',
-                      },
-                    },
-                    '&:hover': {
-                      backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                    },
-                  },
-                }}
-              >
-                <ToggleButton value="tr" aria-label="Turkish">
-                  TR
-                </ToggleButton>
-                <ToggleButton value="en" aria-label="English">
-                  EN
-                </ToggleButton>
-              </ToggleButtonGroup>
+            {/* Masaüstü menüsü (900px ve üstü): sığmazsa orantılı küçülür */}
+            <Box
+              sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1, flexShrink: 0 }}
+              style={{ zoom: navZoom }}
+            >
+              {renderDesktopNav()}
             </Box>
 
-            {/* Sepet Butonu (Desktop) */}
-            <IconButton
-              onClick={openCart}
-              sx={{
-                display: { xs: 'none', md: 'flex' },
-                color: '#FFFFFF',
-                ml: 1,
-              }}
+            {/* Ölçüm kopyası: görünmez, tıklanamaz; menünün doğal genişliğini ölçmek için */}
+            <Box
+              ref={navMeasureRef}
+              aria-hidden
+              sx={{ position: 'absolute', top: 0, left: 0, width: 'max-content', display: 'flex', alignItems: 'center', gap: 1, visibility: 'hidden', pointerEvents: 'none' }}
             >
-              <Badge badgeContent={itemCount} color="error">
-                <ShoppingCartIcon />
-              </Badge>
-            </IconButton>
-
-            {/* Giriş Yap Butonu (Desktop) */}
-            <LoginButton
-              onClick={() => navigate('/login')}
-              sx={{
-                display: { xs: 'none', md: 'inline-flex' },
-                ml: { md: 1 }
-              }}
-            >
-              {t('navbar.login')}
-            </LoginButton>
+              {renderDesktopNav()}
+            </Box>
 
             {/* Hamburger Menü İkonu (Mobil & Tablet) */}
             <IconButton
@@ -830,7 +909,7 @@ const LandingPage = () => {
               sx={{
                 display: { xs: 'flex', md: 'none' },
                 color: '#FFFFFF',
-                ml: 1,
+                flexShrink: 0,
                 p: 0.5,
               }}
             >

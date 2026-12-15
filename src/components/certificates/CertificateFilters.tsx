@@ -36,20 +36,20 @@ export default function CertificateFilters({ facets, source, level, tier, sort, 
   );
 
   return (
-    <Grid container spacing={2} alignItems="center">
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+    <Grid container spacing={{ xs: 1.5, md: 2 }} alignItems="center">
+      <Grid size={{ xs: 6, md: 3 }}>
         {select('Kaynak', source, 'source',
           (facets?.sources ?? []).map((f) => ({ value: f.value, label: `${sourceLabel(f.value)} (${f.count})` })))}
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 6, md: 3 }}>
         {select('Seviye', level, 'level',
           (facets?.levels ?? []).map((f) => ({ value: f.value, label: `${levelLabel(f.value)} (${f.count})` })))}
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 6, md: 3 }}>
         {select('Fiyat', tier, 'tier',
           (facets?.tiers ?? []).map((f) => ({ value: String(f.id), label: `${formatPrice(f.price)} (${f.count})` })))}
       </Grid>
-      <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+      <Grid size={{ xs: 6, md: 3 }}>
         <TextField
           select fullWidth size="small" label="Sırala" value={sort}
           onChange={(e) => onChange({ sort: e.target.value, page: '1' })}

@@ -74,22 +74,50 @@ export default function CertificateCatalogPage() {
 
   return (
     <Box sx={{ bgcolor: '#f8fafc', minHeight: '100vh', pb: 8 }}>
-      <Box sx={{ bgcolor: '#0B192C', color: 'white', py: 6, px: 2, textAlign: 'center' }}>
+      <Box sx={{ bgcolor: '#0B192C', color: 'white', pt: { xs: 4, md: 6 }, pb: { xs: 10, md: 12 }, px: 2, textAlign: 'center' }}>
         <Container maxWidth="md">
-          <Typography variant="h4" fontWeight="bold" gutterBottom>Sertifika ve Eğitim Programları</Typography>
-          <Typography variant="body1" sx={{ color: '#cbd5e1', mb: 3 }}>
+          <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom sx={{ fontSize: { xs: '1.6rem', md: '2.125rem' } }}>
+            Sertifika ve Eğitim Programları
+          </Typography>
+          <Typography variant="body1" sx={{ color: '#cbd5e1' }}>
             Programı seçin, fiyatı görün, online kayıt olun.
           </Typography>
-          <TextField
-            fullWidth
-            placeholder="Program adı ara (örn. çocuk gelişimi, aşçılık, kuaförlük)"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            sx={{ bgcolor: 'white', borderRadius: 1 }}
-            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
-          />
         </Container>
       </Box>
+
+      {/* Arama + filtreler: her ekran boyutunda görünür kutu */}
+      <Container maxWidth="lg" sx={{ mt: { xs: -7, md: -8 }, position: 'relative', zIndex: 1 }}>
+        <Card sx={{ p: { xs: 2, md: 3 }, borderRadius: 3, boxShadow: '0 10px 30px rgba(11,25,44,0.15)' }}>
+          <Typography
+            component="label"
+            htmlFor="certificate-search"
+            sx={{ display: 'flex', alignItems: 'center', gap: 1, fontWeight: 800, color: '#0B192C', fontSize: { xs: '1.35rem', md: '1.75rem' }, mb: 1.5 }}
+          >
+            <SearchIcon sx={{ fontSize: { xs: 28, md: 34 } }} />
+            Anahtar kelime ile ara
+          </Typography>
+          <TextField
+            id="certificate-search"
+            fullWidth
+            type="search"
+            placeholder="Örn. çocuk gelişimi, aşçılık, kuaförlük"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            sx={{ mb: 2, '& .MuiOutlinedInput-root': { bgcolor: 'white', fontSize: { xs: '1rem', md: '1.1rem' } } }}
+            InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }}
+          />
+          <CertificateFilters
+            facets={facets}
+            source={params.get('source') ?? ''}
+            level={params.get('level') ?? ''}
+            tier={params.get('tier') ?? ''}
+            sort={params.get('sort') ?? ''}
+            hasActiveFilters={hasActiveFilters}
+            onChange={update}
+            onClear={clearAll}
+          />
+        </Card>
+      </Container>
 
       <Container maxWidth="lg" sx={{ mt: 4 }}>
         {/* Öne çıkan: dış ticaret programı (ayrı sayfa) */}
@@ -102,17 +130,6 @@ export default function CertificateCatalogPage() {
             Programı Gör
           </Button>
         </Card>
-
-        <CertificateFilters
-          facets={facets}
-          source={params.get('source') ?? ''}
-          level={params.get('level') ?? ''}
-          tier={params.get('tier') ?? ''}
-          sort={params.get('sort') ?? ''}
-          hasActiveFilters={hasActiveFilters}
-          onChange={update}
-          onClear={clearAll}
-        />
 
         <Typography variant="body2" color="text.secondary" sx={{ my: 2 }}>
           {result ? `${result.total.toLocaleString('tr-TR')} program bulundu` : ' '}
