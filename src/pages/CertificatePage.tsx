@@ -7,18 +7,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import SchoolIcon from '@mui/icons-material/School';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import { useNavigate } from 'react-router-dom';
-
-interface TimeSlot {
-  time: string;
-  availableSeats: number;
-}
-
-interface CalendarWeek {
-  startDate: string;
-  endDate: string;
-  slots: TimeSlot[];
-  isFull: boolean;
-}
+import { generateTrainingWeeks, CalendarWeek } from '../utils/trainingCalendar';
 
 const MODULES = [
   { title: "1. Dış Ticarete Giriş ve Süreç Yönetimi", desc: "İhracat/ithalat kavramları, taraflar ve temel kurumlar." },
@@ -37,38 +26,9 @@ export default function CertificatePage() {
   const navigate = useNavigate();
   const [calendarWeeks, setCalendarWeeks] = useState<CalendarWeek[]>([]);
 
-  // Otomatik Pazartesi Takvimi Motoru (Mevcut ay + sonraki 2 ay)
+  // Otomatik Pazartesi Takvimi (kayıt formu da aynı takvimi kullanır)
   useEffect(() => {
-    const generateWeeks = () => {
-      const weeks: CalendarWeek[] = [];
-      let currentDate = new Date();
-      
-      const day = currentDate.getDay();
-      const diff = currentDate.getDate() - day + (day === 0 ? -6 : 1);
-      currentDate.setDate(diff);
-
-      for (let i = 0; i < 12; i++) {
-        const start = new Date(currentDate);
-        const end = new Date(currentDate);
-        end.setDate(end.getDate() + 11);
-
-        weeks.push({
-          startDate: start.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
-          endDate: end.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }),
-          slots: [
-            { time: "12:30 – 13:30", availableSeats: 20 },
-            { time: "17:30 – 18:30", availableSeats: 15 },
-            { time: "19:30 – 20:30", availableSeats: 20 }
-          ],
-          isFull: false
-        });
-
-        currentDate.setDate(currentDate.getDate() + 7);
-      }
-      setCalendarWeeks(weeks);
-    };
-
-    generateWeeks();
+    setCalendarWeeks(generateTrainingWeeks());
   }, []);
 
   return (
@@ -181,7 +141,7 @@ export default function CertificatePage() {
                     fullWidth 
                     size="small" 
                     sx={{ mt: 2, bgcolor: '#1E3E62' }}
-                    onClick={() => navigate('/egitim-kayit')}
+                    onClick={() => navigate(`/egitim-kayit?donem=${week.startIso}`)}
                   >
                     Bu Döneme Kaydol
                   </Button>
