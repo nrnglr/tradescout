@@ -67,6 +67,8 @@ export default function TrainingRegisterPage() {
           email: formData.email,
           phone: formData.phone,
           city: formData.city,
+          country: formData.country,
+          occupation: formData.occupation,
           selectedSlot: formData.selectedSlot
         });
 
@@ -181,7 +183,7 @@ export default function TrainingRegisterPage() {
                       sx={{ p: 2, cursor: 'pointer', borderColor: formData.paymentMethod === 'card' ? '#1E3E62' : '#e2e8f0', borderWidth: formData.paymentMethod === 'card' ? 2 : 1 }}
                     >
                       <Typography fontWeight="bold">Kredi Kartı (6 Taksite Kadar)</Typography>
-                      <Typography variant="h6" color="#1E3E62">9.100 TL</Typography>
+                      <Typography variant="h6" color="#1E3E62">6.950 TL</Typography>
                       <Typography variant="caption" color="text.secondary">Sanal POS ile güvenli ödeme</Typography>
                     </Card>
                   </Grid>
@@ -228,7 +230,7 @@ export default function TrainingRegisterPage() {
                   }}
                 >
                   {loading ? <CircularProgress size={24} color="inherit" /> : (
-                    formData.paymentMethod === 'cash' ? "WhatsApp'tan IBAN İsteyin ve Kaydı Tamamla" : "Kredi Kartı ile Güvenli Ödeme Yap (9.100 TL)"
+                    formData.paymentMethod === 'cash' ? "WhatsApp'tan IBAN İsteyin ve Kaydı Tamamla" : "Kredi Kartı ile Güvenli Ödeme Yap (6.950 TL)"
                   )}
                 </Button>
               </Grid>

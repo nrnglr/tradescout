@@ -234,7 +234,7 @@ export default function CertificatePage() {
             <Card sx={{ p: 4, borderRadius: 3, height: '100%', border: '2px solid #1E3E62' }}>
               <Chip label="En Çok Tercih Edilen" color="primary" size="small" sx={{ mb: 1 }} />
               <Typography variant="h6" fontWeight="bold" gutterBottom>Kredi Kartı ile Taksitli Ödeme</Typography>
-              <Typography variant="h3" fontWeight="bold" color="#1E3E62" sx={{ my: 2 }}>9.100 TL</Typography>
+              <Typography variant="h3" fontWeight="bold" color="#1E3E62" sx={{ my: 2 }}>6.950 TL</Typography>
               <Typography variant="body2" color="text.secondary" paragraph>6 taksite kadar ödeme imkanı.</Typography>
               <Button 
                 variant="contained" 
