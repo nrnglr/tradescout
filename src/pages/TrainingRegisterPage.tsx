@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Box, Container, Typography, Button, Grid, Card, TextField, 
   FormControl, InputLabel, Select, MenuItem, Checkbox, FormControlLabel, 
@@ -7,9 +8,14 @@ import {
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import PaymentIcon from '@mui/icons-material/Payment';
 import { apiClient } from '../services/api';
+import { generateTrainingWeeks, slotValue } from '../utils/trainingCalendar';
 
 export default function TrainingRegisterPage() {
-  
+  // Dönemler program sayfasındaki takvimle aynı; "Bu Döneme Kaydol" ?donem=YYYY-MM-DD ile gelir
+  const [searchParams] = useSearchParams();
+  const weeks = useMemo(() => generateTrainingWeeks(), []);
+  const requestedWeek = weeks.find(w => w.startIso === searchParams.get('donem')) ?? weeks[0];
+
   // Form State'leri
   const [formData, setFormData] = useState({
     firstName: '',
@@ -23,7 +29,7 @@ export default function TrainingRegisterPage() {
     invoiceName: '',
     invoiceAddress: '',
     taxNumber: '',
-    selectedSlot: '2026-11-09 | 12:30 - 13:30',
+    selectedSlot: slotValue(requestedWeek, requestedWeek.slots[0]),
     paymentMethod: 'card', // 'cash' veya 'card'
   });
 
@@ -153,9 +159,13 @@ export default function TrainingRegisterPage() {
                     label="Eğitim Dönemi ve Saat Seçimi"
                     onChange={handleChange as any}
                   >
-                    <MenuItem value="2026-11-09 | 12:30 - 13:30">9 Kasım Pazartesi Başlangıç (12:30 - 13:30)</MenuItem>
-                    <MenuItem value="2026-11-09 | 17:30 - 18:30">9 Kasım Pazartesi Başlangıç (17:30 - 18:30)</MenuItem>
-                    <MenuItem value="2026-11-16 | 12:30 - 13:30">16 Kasım Pazartesi Başlangıç (12:30 - 13:30)</MenuItem>
+                    {weeks.flatMap(week =>
+                      week.slots.map(slot => (
+                        <MenuItem key={slotValue(week, slot)} value={slotValue(week, slot)}>
+                          {week.startDate} - {week.endDate} ({slot.time})
+                        </MenuItem>
+                      ))
+                    )}
                   </Select>
                 </FormControl>
               </Grid>
